@@ -1,0 +1,559 @@
+/* Scenes: proven is green and still, missing is striped or dashed and moves. */
+
+.call > .picture {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  height: var(--h-stage);
+  margin: calc(-1 * var(--gap)) 0;
+  border-bottom: 1px solid var(--line);
+}
+.picture-words {
+  align-self: center;
+  padding: 0 var(--pad);
+}
+.picture-words h4 {
+  text-wrap: balance;
+}
+.picture-words p {
+  margin-top: 4px;
+  text-wrap: pretty;
+}
+.scene-box {
+  position: relative;
+  overflow: hidden;
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--size-xs);
+  line-height: 1.35;
+  background: radial-gradient(var(--stage-dot) 1px, transparent 1.2px) 6px 6px / 14px 14px var(--stage);
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  padding: 0 var(--s6);
+}
+.scene b {
+  font-weight: var(--strong);
+  white-space: nowrap;
+}
+
+.call > .picture + :is(.act, .done) {
+  border-top: 0;
+  margin-top: 0;
+}
+
+/* Shared parts */
+.pin {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--r-md);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: var(--size-sm);
+  font-variant-numeric: tabular-nums;
+}
+.place {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  width: 82px;
+  min-height: 76px;
+  border-radius: var(--r-lg);
+  background: var(--card);
+  box-shadow:
+    var(--ring),
+    0 2px 6px -2px var(--shade);
+  color: var(--ink);
+}
+.lane {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 40px;
+}
+.lane::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1px) 0 auto;
+  height: 2px;
+  background: var(--proof-line);
+}
+.lane.missing::before {
+  background: repeating-linear-gradient(90deg, var(--hint) 0 5px, transparent 5px 10px);
+}
+.lane > b {
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 0 0 4px var(--stage);
+}
+.lane.proven > b {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--r-md);
+  background: var(--proof);
+  color: var(--on-proof);
+  font-size: var(--size-sm);
+}
+.walker {
+  position: absolute;
+  inset: 0 14px;
+}
+.walker i {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -14px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow:
+    var(--ring),
+    0 2px 6px -1px var(--shade);
+  color: var(--ink);
+}
+i.missing {
+  overflow: hidden;
+  background: var(--stripe-b);
+}
+i.missing::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 -14.142px;
+  background: repeating-linear-gradient(135deg, var(--stripe-a) 0 6px, var(--stripe-b) 6px 10px);
+  animation: drift 1.3s linear infinite;
+}
+@keyframes drift {
+  to {
+    transform: translateX(14.142px);
+  }
+}
+
+/* Timeline */
+.scene.timeline {
+  display: grid;
+  align-items: center;
+}
+.line {
+  position: relative;
+  padding-top: 38px;
+}
+.line-track {
+  position: relative;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: var(--ring);
+}
+.line-track i {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 10px;
+}
+.line-track .proven {
+  left: 0;
+  right: calc(100% - var(--at) + 1px);
+  background: var(--proof);
+}
+.line-track .missing {
+  left: calc(var(--at) + 1px);
+  right: 0;
+  animation: reveal 1.6s 0.35s var(--walk) backwards;
+}
+.line-pin {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  height: 64px;
+  animation: walk 1.6s 0.35s var(--walk) backwards;
+}
+.line-pin::before {
+  content: "";
+  position: absolute;
+  top: 32px;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+.line-pin .pin {
+  position: absolute;
+  right: -14px;
+  top: 0;
+}
+.line-pin .pin::after {
+  content: "";
+  position: absolute;
+  right: 9px;
+  bottom: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: inherit;
+  rotate: 45deg;
+}
+.scene {
+  --walk: cubic-bezier(0.5, 0, 0.2, 1);
+}
+@keyframes walk {
+  from {
+    left: var(--at);
+  }
+}
+@keyframes reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@property --days {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+.count {
+  font-style: normal;
+  counter-reset: days var(--days);
+  animation: count 1.6s 0.35s var(--walk) backwards;
+}
+.count::before {
+  content: counter(days);
+}
+@keyframes count {
+  from {
+    --days: 0;
+  }
+}
+.line-dates {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+.line-dates span:nth-child(2) {
+  position: absolute;
+  left: var(--at);
+  translate: -50%;
+}
+.line-dates span:last-child {
+  color: var(--ink);
+}
+.line-claim {
+  position: relative;
+  margin: 8px 0 0 var(--at);
+  height: 6px;
+  border: 1px solid var(--hint);
+  border-top: 0;
+  border-radius: 0 0 4px 4px;
+}
+.line-claim span {
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  translate: -50%;
+  white-space: nowrap;
+  color: var(--text);
+}
+.line:has(.line-claim) {
+  padding-bottom: 20px;
+}
+
+/* Gate */
+.scene.gate {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: center;
+  gap: 6px 0;
+}
+.lane-name {
+  grid-column: 1;
+  padding-right: var(--s2);
+  white-space: nowrap;
+}
+.gate .lane {
+  grid-column: 2;
+}
+.gate .place {
+  grid-area: 1 / 3 / 3 / 4;
+  height: 86px;
+}
+.crowd {
+  position: absolute;
+  left: 0;
+  display: flex;
+}
+.crowd i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: var(--ring);
+  color: var(--proof-ink);
+}
+.crowd i + i {
+  margin-left: -7px;
+}
+.gate .walker i {
+  animation: enter 3.4s 0.5s cubic-bezier(0.45, 0, 0.55, 1) infinite backwards;
+}
+@keyframes enter {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  78% {
+    left: 100%;
+    opacity: 1;
+    scale: 1;
+  }
+  88%,
+  100% {
+    left: calc(100% + 34px);
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+.gate .place {
+  z-index: 1;
+}
+
+/* Mail */
+.scene.mail {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-content: center;
+  gap: 0;
+}
+.mail .place {
+  grid-row: 1 / 3;
+}
+.mail .place:last-child {
+  grid-column: 3;
+}
+.mail .lane {
+  grid-column: 2;
+}
+.mail .walker i {
+  color: var(--proof-ink);
+  animation: send 1.2s 0.4s var(--walk) backwards;
+}
+@keyframes send {
+  from {
+    left: 0;
+  }
+}
+.mail .lane.missing::before {
+  inset-inline: 0;
+  background-size: 10px 2px;
+  background-image: linear-gradient(90deg, var(--hint) 0 5px, transparent 5px);
+  animation: back 1s linear infinite;
+}
+@keyframes back {
+  to {
+    background-position-x: -10px;
+  }
+}
+
+/* Year */
+.scene.year {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s6);
+}
+.dial {
+  position: relative;
+  flex: none;
+  height: calc(100% - 30px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: var(--ring);
+}
+.dial svg {
+  position: absolute;
+  inset: 0;
+}
+.dial circle {
+  fill: none;
+  stroke: var(--stripe-a);
+  stroke-width: 8;
+}
+.dial .hand {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(transparent 0 70%, var(--sweep) 100%);
+  -webkit-mask: radial-gradient(closest-side, transparent 70%, #000 70.5%);
+  mask: radial-gradient(closest-side, transparent 70%, #000 70.5%);
+  animation: turn 7s linear infinite;
+}
+.dial .hand::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 1px);
+  top: 0;
+  height: 15%;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}
+.dial > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  line-height: 1.2;
+}
+.dial > span b {
+  color: var(--ink);
+  font-size: var(--size-2xl);
+}
+.dial-words {
+  display: grid;
+  justify-items: start;
+  gap: var(--s2);
+}
+
+/* Search */
+.scene.search {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s5);
+}
+.seen {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  height: calc(var(--h-stage) - 30px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: inset 0 0 0 7px var(--proof);
+  color: var(--muted);
+}
+.seen .icon {
+  margin-bottom: 4px;
+  color: var(--proof-ink);
+}
+.seen b {
+  color: var(--ink);
+}
+.unseen {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+.unseen > i {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px;
+  border: 1.5px dashed var(--hint);
+  border-radius: 50%;
+  animation: float 5.4s ease-in-out infinite;
+}
+@keyframes float {
+  50% {
+    translate: 7px -9px;
+  }
+}
+
+/* Pause button */
+.scene-pause {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: var(--ring);
+  color: var(--text);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.scene-box:hover .scene-pause,
+.scene-pause:focus-visible,
+.scene-box[data-paused] .scene-pause {
+  opacity: 1;
+}
+.scene-box[data-paused="held"] *,
+.scene-box[data-paused="held"] *::before {
+  animation-play-state: paused !important;
+}
+.scene-box[data-paused="done"] *,
+.scene-box[data-paused="done"] *::before {
+  animation: none !important;
+}
+
+@media (min-width: 1200px) and (max-height: 899px), (min-width: 1200px) and (max-width: 1599px) {
+  .picture-words {
+    align-self: start;
+    padding-top: 18px;
+  }
+}
+@media (min-width: 1200px) and (max-height: 780px) {
+  .picture-words {
+    padding-top: 14px;
+  }
+}
+
+/* Narrow column */
+@container (max-width: 560px) {
+  .call > .picture {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .picture-words {
+    padding-block: var(--s4);
+  }
+  .scene-box {
+    height: 150px;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+@container (max-width: 380px) {
+  .line-dates {
+    justify-content: flex-end;
+  }
+  .line-dates span:not(:last-child) {
+    display: none;
+  }
+}

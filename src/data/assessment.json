@@ -1,0 +1,92 @@
+{
+  "vendor": {
+    "name": "Northwind Analytics",
+    "tier": "Critical",
+    "dataAccess": ["Customer PII", "Transaction metadata"]
+  },
+  "agentRun": {
+    "startedAt": "2026-10-04T23:12:00Z",
+    "completedAt": "2026-10-05T01:47:00Z",
+    "documentsReviewed": 3,
+    "controlsEvaluated": 64
+  },
+  "overallRisk": "Medium",
+  "recommendation": "Approve with conditions",
+  "confidence": 0.78,
+  "findings": [
+    {
+      "id": "F-01",
+      "control": "Encryption at rest",
+      "status": "Pass",
+      "severity": "None",
+      "confidence": 0.97,
+      "evidence": {
+        "doc": "SOC 2 Type II, p.42",
+        "quote": "All customer data is encrypted at rest using AES-256 managed via AWS KMS."
+      }
+    },
+    {
+      "id": "F-02",
+      "control": "MFA for privileged access",
+      "status": "Gap",
+      "severity": "High",
+      "confidence": 0.91,
+      "evidence": {
+        "doc": "Security questionnaire, Q17",
+        "quote": "MFA is enforced for all employees via Okta, excluding break-glass production accounts."
+      },
+      "reasoning": "Break-glass accounts have the highest privilege; excluding them from MFA is a material gap."
+    },
+    {
+      "id": "F-03",
+      "control": "SOC 2 report currency",
+      "status": "Pass",
+      "severity": "None",
+      "confidence": 0.88,
+      "evidence": {
+        "doc": "SOC 2 Type II, p.1",
+        "quote": "Report period: October 1, 2024 to September 30, 2025."
+      },
+      "reasoning": "Report covers the last 12 months."
+    },
+    {
+      "id": "F-04",
+      "control": "Subprocessor disclosure",
+      "status": "Unresolved",
+      "severity": "Unknown",
+      "confidence": 0.42,
+      "evidence": {
+        "doc": "Security questionnaire, Q31",
+        "quote": "See attached subprocessor list."
+      },
+      "reasoning": "Referenced attachment was not provided. Agent emailed vendor contact on Oct 5; no reply."
+    },
+    {
+      "id": "F-05",
+      "control": "Incident response testing",
+      "status": "Gap",
+      "severity": "Medium",
+      "confidence": 0.74,
+      "evidence": {
+        "doc": "SOC 2 Type II, p.67 (exception noted)",
+        "quote": "The annual tabletop exercise was not performed during the review period."
+      }
+    },
+    {
+      "id": "F-06",
+      "control": "Public breach history",
+      "status": "Pass",
+      "severity": "None",
+      "confidence": 0.83,
+      "evidence": {
+        "doc": "Public records search",
+        "quote": "No reported breaches found for Northwind Analytics (2019–2026)."
+      }
+    }
+  ],
+  "proposedConditions": [
+    "Enforce MFA on break-glass accounts within 30 days",
+    "Provide subprocessor list before contract signature",
+    "Complete IR tabletop exercise within 90 days"
+  ]
+}
